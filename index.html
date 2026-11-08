@@ -65,7 +65,12 @@ h1 span{color:var(--a)}
 .dot.d2{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--c)}
 .dot.d3{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:var(--b)}
 .dot.d1.big{width:20px;height:20px;margin:-10px 0 0 -10px;background:rgba(37,99,235,.25)}
+.thumb{width:72px;height:72px;flex:none;border-radius:14px;background:var(--line);display:grid;place-items:center;font-size:28px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;background:#fff}
+.info{flex:1;min-width:0}
 .ai{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.mkt{background:var(--card);border:2px solid var(--b);border-radius:18px;padding:14px 18px;margin-bottom:12px;box-shadow:0 10px 28px rgba(255,201,51,.3)}
+.mkt .big{font-size:30px;font-weight:900;color:var(--a);line-height:1.2}
 .note{margin-top:30px;color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:no-preference){
  .b1{animation:drift 14s ease-in-out infinite alternate}
@@ -133,6 +138,7 @@ var $=function(id){return document.getElementById(id)};
 var RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var WORKER_URL="https://alloi-search.ganiyev1012.workers.dev";
 var PALETTE=["#2563eb","#5fd39a","#ffc933","#5b9bff","#2563eb","#5fd39a"];
+var STORES=[["Uzum Market","uzum.uz"],["Asaxiy","asaxiy.uz"],["Mediapark","mediapark.uz"],["Texnomart","texnomart.uz"],["OLX","olx.uz"]];
 var reqId=0;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 "ALLOI".split("").forEach(function(ch,i){var s=el("span","",ch);s.style.setProperty("--i",i);$("title").appendChild(s)});
@@ -147,51 +153,73 @@ function countUp(node,r){
 function build(r,idx){
   var card=el("div","item new");card.style.setProperty("--sc",PALETTE[idx%PALETTE.length]);
   card.addEventListener("animationend",function(){card.classList.remove("new")});
-  var l=el("div");l.appendChild(el("div","name",r.title||"Mahsulot"));
+  var th=el("div","thumb");
+  if(/^https:\/\//i.test(r.image||"")){var im=document.createElement("img");im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";im.onerror=function(){im.remove();th.textContent="🛍️"};im.src=r.image;th.appendChild(im)}
+  else th.textContent=r.links?"🏬":"🛍️";
+  var l=el("div","info");l.appendChild(el("div","name",r.title||"Mahsulot"));
   l.appendChild(el("div","seller",r.seller||"Do‘kon"));
   if(r.note)l.appendChild(el("div","seller",r.note));
+  if(r.verified===false)l.appendChild(el("div","seller","Manba tasdiqlanmagan, narxni do‘konda tekshiring"));
   var right=el("div");var pr=el("div","price","");right.appendChild(pr);
   if(/^https?:\/\//i.test(r.url||"")){var a=el("a","link","Do‘konga o‘tish →");a.href=r.url;a.target="_blank";a.rel="noopener noreferrer nofollow";right.appendChild(a)}
-  card.appendChild(l);card.appendChild(right);countUp(pr,r);
+  card.appendChild(th);card.appendChild(l);card.appendChild(right);countUp(pr,r);
   return card;
 }
-var STORES=[["Uzum Market","uzum.uz"],["Asaxiy","asaxiy.uz"],["Mediapark","mediapark.uz"],["Texnomart","texnomart.uz"],["OLX","olx.uz"]];
-function linksMode(q,id){
-  var out=$("out"),pend=$("pending");pend.textContent="";$("dots").classList.remove("on");
+function marketPanel(rs){
+  var by={};rs.forEach(function(r){if(typeof r.price==="number"){var c=r.currency||"soʻm";(by[c]=by[c]||[]).push(r.price)}});
+  var cur=null,arr=[];for(var c in by){if(by[c].length>arr.length){cur=c;arr=by[c]}}
+  if(!arr.length)return null;
+  arr.sort(function(a,b){return a-b});
+  var med=arr[Math.floor((arr.length-1)/2)];
+  if(arr.length>=3)arr=arr.filter(function(p){return p>=med/3&&p<=med*3});
+  var box=el("div","mkt");box.appendChild(el("div","seller","Bozordagi o‘rtacha narx"));
+  if(arr.length<2){box.appendChild(el("div","big",fmtNum(Math.round(arr[0]))+" "+cur));box.appendChild(el("div","seller","Faqat 1 ta do‘kondan narx topildi, o‘rtacha narx hisoblab bo‘lmadi."));return box}
+  var avg=arr.reduce(function(a,b){return a+b},0)/arr.length;
+  box.appendChild(el("div","big","≈ "+fmtNum(Math.round(avg))+" "+cur));
+  box.appendChild(el("div","seller",arr.length+" ta do‘kon bo‘yicha · eng arzon "+fmtNum(Math.round(arr[0]))+" · eng qimmat "+fmtNum(Math.round(arr[arr.length-1]))+" "+cur));
+  var save=Math.round((1-arr[0]/avg)*100);
+  if(save>=1)box.appendChild(el("div","seller","Eng arzon taklif o‘rtachadan "+save+"% past."));
+  return box;
+}
+function linksMode(q){
+  var out=$("out");out.textContent="";$("pending").textContent="";$("dots").classList.remove("on");
   STORES.forEach(function(s,i){
     var u="https://www.google.com/search?q="+encodeURIComponent(q+" site:"+s[1]);
     out.appendChild(build({title:s[0],seller:"“"+q+"” bo‘yicha natijalarni ko‘rish",url:u,links:true},i));
   });
-  $("stxt").textContent=STORES.length+" ta do‘konda “"+q+"” bo‘yicha qidiruv tayyor. Narxlarni do‘kon sahifasida ko‘rasiz.";
 }
 async function search(){
   var q=$("q").value.trim(),st=$("stxt"),out=$("out"),pend=$("pending"),id=++reqId;
   out.textContent="";pend.textContent="";
   if(!q){$("dots").classList.remove("on");st.textContent="Nima qidirayotganingizni yozing, masalan: telefon.";return}
-  if(WORKER_URL.indexOf("WORKER-MANZILI")>-1){linksMode(q,id);return}
   $("dots").classList.add("on");
   st.textContent="“"+q+"” bo‘yicha internetdan qidirilmoqda… (10-30 soniya ketishi mumkin)";
   for(var k=0;k<4;k++)pend.appendChild(el("div","item ph"));
   var data;
   try{
-    var res=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q})});
-    if(!res.ok){var er=new Error("bad");er.s=res.status;throw er}
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},50000);
+    var res=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q}),signal:ctl.signal});
+    clearTimeout(tm);
+    if(!res.ok){var er=new Error("bad");er.s=res.status;try{er.d=(await res.json()).detail||""}catch(x){}throw er}
     data=await res.json();
   }catch(e){
     if(id!==reqId)return;
-    pend.textContent="";$("dots").classList.remove("on");
-    st.textContent=e.s===429?"Hozir so‘rovlar juda ko‘p. Bir daqiqadan keyin urinib ko‘ring.":"Hozir qidirib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.";return;
+    if(e.s===429){pend.textContent="";$("dots").classList.remove("on");st.textContent="Hozir so‘rovlar juda ko‘p. Bir daqiqadan keyin urinib ko‘ring.";return}
+    linksMode(q);
+    st.textContent="Jonli qidiruv ishlamadi [xato: "+(e.s?e.s+" ":"")+String(e.d||e.message||"").slice(0,160)+"]. Vaqtincha do‘konlarda qidirish havolalari:";
+    return;
   }
   if(id!==reqId)return;
   pend.textContent="";$("dots").classList.remove("on");
   var rs=Array.isArray(data.results)?data.results:[];
-  if(data.summary){var box=el("div","ai");box.appendChild(el("div","name","AI xulosasi"));box.appendChild(el("div","",data.summary));out.appendChild(box)}
+  if(!rs.length){linksMode(q);st.textContent="Aniq mahsulot sahifasi topilmadi. Vaqtincha do‘konlarda qidirish havolalari:";return}
+  var mpn=marketPanel(rs);if(mpn)out.appendChild(mpn);if(data.summary){var box=el("div","ai");box.appendChild(el("div","name","AI xulosasi"));box.appendChild(el("div","",data.summary));out.appendChild(box)}
   var nums=rs.filter(function(r){return typeof r.price==="number"});
   var same=nums.length>1&&nums.every(function(r){return r.currency===nums[0].currency});
   var min=same?Math.min.apply(null,nums.map(function(r){return r.price})):null;
   rs.forEach(function(r,i){var c=build(r,i);if(same&&r.price===min)c.querySelector(".name").appendChild(el("span","badge b-c","Eng arzon"));out.appendChild(c)});
   if(data.sg){var fr=document.createElement("iframe");fr.setAttribute("sandbox","allow-popups allow-popups-to-escape-sandbox");fr.srcdoc=data.sg;fr.style.cssText="width:100%;height:70px;border:0;margin-top:10px;border-radius:12px;color-scheme:light";out.appendChild(fr)}
-  st.textContent=rs.length?rs.length+" ta natija topildi. Narxni xarid qilishdan oldin do‘konda tekshiring.":"Hech narsa topilmadi. Boshqacharoq yozib ko‘ring.";
+  st.textContent=rs.length+" ta saytdan natija topildi. Narxni xarid qilishdan oldin do‘konda tekshiring.";
 }
 $("btn").addEventListener("click",search);
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter")search()});
