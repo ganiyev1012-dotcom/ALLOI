@@ -72,6 +72,17 @@ const Ground = {
     const i = Math.round(x / this.step);
     for (let k = -2; k <= 2; k++) if (this.snow[i + k] !== undefined) this.snow[i + k] = Math.min(6, this.snow[i + k] + a * (1 - Math.abs(k) / 3));
   },
+  texture() {
+    const [o, c] = mk(), r = rng(21);
+    for (let i = 0; i < 140; i++) {
+      const x = r() * W, y = H * 0.82 + r() * H * 0.18, rr = 30 + r() * 120, g = c.createRadialGradient(x, y, 0, x, y, rr);
+      g.addColorStop(0, r() < 0.5 ? "rgba(90,110,180,.10)" : "rgba(255,255,255,.14)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = g; c.save(); c.translate(x, y); c.scale(1, 0.22); c.translate(-x, -y); c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); c.restore();
+    }
+    c.fillStyle = "#fff";
+    for (let i = 0; i < 260; i++) { c.globalAlpha = 0.2 + r() * 0.6; c.fillRect(r() * W, H * 0.86 + r() * H * 0.14, 1.2, 1.2); }
+    this.tex = o;
+  },
   carve(x, r) {
     const a = Math.max(0, Math.floor((x - r) / this.step)), b = Math.min(this.n - 1, Math.ceil((x + r) / this.step));
     for (let i = a; i <= b; i++) { const d = Math.abs(i * this.step - x) / r; this.snow[i] = Math.min(this.snow[i], -5 * (1 - d * d)); }
@@ -87,7 +98,9 @@ const Ground = {
     c.closePath();
     c.fillStyle = g;
     c.fill();
-    c.save(); c.clip(); Scene.road(c, H * 0.84, H); c.restore();
+    c.save(); c.clip(); if (this.tex) c.drawImage(this.tex, 0, 0, W, H); Scene.road(c, H * 0.84, H); c.restore();
+    c.fillStyle = "rgba(70,90,150,.4)";
+    for (let i = 0; i < this.n; i++) if (this.snow[i] < -1) c.fillRect(i * this.step, this.base(i * this.step) - this.snow[i], this.step, 2);
   },
 };
 
@@ -134,24 +147,43 @@ const Lamp = {
 };
 
 /* ---------- Manzara (bir marta chiziladi) ---------- */
-function ridge(c, base, amp, k, seed, snowC, c1, c2, f) {
-  const r = rng(seed), p = [r() * 6, r() * 6, r() * 6];
-  c.beginPath(); c.moveTo(0, H);
-  for (let x = 0; x <= W + 20; x += 12)
-    c.lineTo(x, base - amp * (0.5 + 0.5 * Math.sin(x * k + p[0])) * (0.6 + 0.4 * Math.sin(x * k * 2.3 + p[1])) - amp * 0.25 * Math.sin(x * k * 5 + p[2]));
-  c.lineTo(W, H); c.closePath();
-  const g = c.createLinearGradient(0, base - amp * 1.3, 0, base);
-  g.addColorStop(0, snowC); g.addColorStop(f, c1); g.addColorStop(1, c2);
-  c.fillStyle = g; c.fill();
-}
-function pine(c, x, y, h, col, snowC) {
-  const w = h * 0.42;
-  for (let k = 0; k < 4; k++) {
-    const ty = y - h + k * h * 0.22, bw = w * (0.45 + k * 0.2), bh = h * 0.36;
-    c.fillStyle = col; c.beginPath(); c.moveTo(x, ty); c.lineTo(x - bw, ty + bh); c.lineTo(x + bw, ty + bh); c.fill();
-    c.globalAlpha = 0.85; c.fillStyle = snowC; c.beginPath(); c.moveTo(x, ty); c.lineTo(x - bw * 0.55, ty + bh * 0.5); c.lineTo(x + bw * 0.55, ty + bh * 0.5); c.fill();
-    c.globalAlpha = 1;
+const noise = (seed) => {
+  const r = rng(seed), t = Array.from({ length: 256 }, r);
+  return (x) => { const i = Math.floor(x), f = x - i, a = t[i & 255], b = t[(i + 1) & 255], u = f * f * (3 - 2 * f); return a + (b - a) * u; };
+};
+function ridge(c, base, amp, k, seed, d, lit, shade) {
+  const n = noise(seed), n2 = noise(seed + 9), X = Math.ceil(W / 2) + 2, hs = new Float32Array(X);
+  for (let i = 0; i < X; i++) {
+    let v = 0, a = 1, s = 0, f = k;
+    for (let o = 0; o < 4; o++) { v += (1 - Math.abs(2 * n(i * 2 * f + o * 17) - 1)) * a; s += a; a *= 0.4; f *= 2.1; }
+    hs[i] = base - amp * 1.3 * Math.pow(v / s, 1.8);
   }
+  const sl = d ? ["#dfe9ff", "#7f93c8"] : ["#ffffff", "#b9cce8"];
+  for (let i = 1; i < X - 1; i++) {
+    const x = i * 2, y = hs[i], lt = 0.5 + 0.2 * clamp(((hs[Math.max(0, i - 6)] - hs[Math.min(X - 1, i + 6)]) / 24), -1, 1);
+    const split = Math.max(y, base - amp * 1.3 * (0.28 + 0.1 * n2(i * 0.05) + 0.08 * n2(i * 0.45 + 3)));
+    if (y < split) { c.fillStyle = lerpC(sl[1], sl[0], lt); c.fillRect(x, y, 2, split - y); }
+    c.fillStyle = lerpC(shade, lit, lt); c.fillRect(x, split, 2, H - split);
+  }
+}
+function pine(c, x, y, h, col, sn, r) {
+  const T = 8, w = h * 0.21, R = [], L = [];
+  for (let i = 1; i <= T; i++) {
+    const t = i / T, yy = y - h + h * t * 0.97, ww = w * (0.3 + t * 0.95);
+    R.push([x + ww * (0.9 + r() * 0.2), yy + h * 0.035], [x + ww * 0.4, yy + h * 0.01]);
+    L.push([x - ww * (0.9 + r() * 0.2), yy + h * 0.035], [x - ww * 0.4, yy + h * 0.01]);
+  }
+  c.fillStyle = col; c.beginPath(); c.moveTo(x, y - h);
+  for (const p of R) c.lineTo(p[0], p[1]);
+  c.lineTo(x + 2, y); c.lineTo(x - 2, y);
+  for (let i = L.length - 1; i >= 0; i--) c.lineTo(L[i][0], L[i][1]);
+  c.closePath(); c.fill();
+  c.fillStyle = sn; c.globalAlpha = 0.8;
+  for (let i = 0; i < T; i++) {
+    const yt = y - h + h * (i / T) * 0.97, ww = w * (0.3 + ((i + 1) / T) * 0.95), q = r() * 0.15;
+    c.beginPath(); c.moveTo(x, yt); c.lineTo(x - ww * (0.75 - q), yt + h * 0.075); c.quadraticCurveTo(x, yt + h * 0.05, x + ww * (0.75 + q), yt + h * 0.075); c.fill();
+  }
+  c.globalAlpha = 1;
 }
 const mk = () => {
   const o = document.createElement("canvas"); o.width = W * dpr; o.height = H * dpr;
@@ -165,6 +197,7 @@ const Scene = {
     [this.sn, c] = mk(); this.sky(c, 1);
     [this.ld, c] = mk(); this.land(c, 0);
     [this.ln, c] = mk(); this.land(c, 1);
+    Ground.texture();
     this.compose();
   },
   compose() {
@@ -178,46 +211,61 @@ const Scene = {
   sky(c, d) {
     const r = rng(7);
     let g = c.createLinearGradient(0, 0, 0, H * 0.88);
-    if (d) { g.addColorStop(0, "#02030a"); g.addColorStop(0.55, "#0a1236"); g.addColorStop(1, "#1d2f66"); }
+    if (d) { g.addColorStop(0, "#010208"); g.addColorStop(0.5, "#08112e"); g.addColorStop(0.85, "#1a2b5e"); g.addColorStop(1, "#2a3f78"); }
     else { g.addColorStop(0, "#5f9fe6"); g.addColorStop(0.6, "#bcdcfa"); g.addColorStop(1, "#eef6ff"); }
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     if (d) {
-      c.fillStyle = "#fff";
-      for (let i = 0; i < (mobile ? 90 : 180); i++) { const s = r() * 1.4 + 0.3; c.globalAlpha = 0.3 + r() * 0.7; c.fillRect(r() * W, r() * H * 0.6, s, s); }
+      g = c.createLinearGradient(W * 0.3, 0, W * 0.8, H * 0.5); g.addColorStop(0, "rgba(150,170,255,0)"); g.addColorStop(0.5, "rgba(150,170,255,.08)"); g.addColorStop(1, "rgba(150,170,255,0)");
+      c.fillStyle = g; c.fillRect(0, 0, W, H * 0.6);
+      for (let i = 0; i < (mobile ? 110 : 230); i++) {
+        const s = r() < 0.06 ? 1.8 : r() * 1.1 + 0.3, q = r();
+        c.globalAlpha = 0.25 + r() * 0.75; c.fillStyle = q < 0.2 ? "#cfe0ff" : q < 0.3 ? "#ffe9c8" : "#fff"; c.fillRect(r() * W, r() * H * 0.62, s, s);
+      }
       c.globalAlpha = 1;
     }
-    const mx = W * 0.2, my = H * 0.17, mr = Math.min(W, H) * 0.055;
-    g = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5);
-    g.addColorStop(0, d ? "rgba(190,215,255,.35)" : "rgba(255,240,170,.6)"); g.addColorStop(1, "rgba(255,255,255,0)");
-    c.fillStyle = g; c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
-    c.fillStyle = d ? "#eef3ff" : "#fff6c8"; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill();
+    const mx = W * 0.2, my = H * 0.17, mr = Math.min(W, H) * 0.05;
+    g = c.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * (d ? 6 : 4));
+    g.addColorStop(0, d ? "rgba(190,215,255,.32)" : "rgba(255,244,190,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g; c.fillRect(mx - mr * 6, my - mr * 6, mr * 12, mr * 12);
     if (d) {
-      c.fillStyle = "rgba(150,170,210,.35)";
-      [[-0.3, -0.2, 0.25], [0.25, 0.15, 0.18], [0.1, -0.45, 0.12]].forEach(([a, b, s]) => { c.beginPath(); c.arc(mx + a * mr, my + b * mr, s * mr, 0, TAU); c.fill(); });
+      g = c.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#c9d3ea");
+      c.fillStyle = g; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill();
+      c.save(); c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.clip(); c.fillStyle = "rgba(120,135,175,.28)";
+      [[-0.35, -0.15, 0.38], [0.3, 0.2, 0.3], [-0.05, 0.5, 0.25], [0.2, -0.4, 0.2], [-0.5, 0.35, 0.14]].forEach(([a, b, q]) => { c.beginPath(); c.arc(mx + a * mr, my + b * mr, q * mr, 0, TAU); c.fill(); });
+      g = c.createRadialGradient(mx + mr * 0.6, my + mr * 0.2, mr * 0.3, mx + mr * 0.6, my + mr * 0.2, mr * 1.3); g.addColorStop(0, "rgba(20,30,70,0)"); g.addColorStop(1, "rgba(20,30,70,.4)");
+      c.fillStyle = g; c.fillRect(mx - mr, my - mr, mr * 2, mr * 2); c.restore();
+    } else {
+      g = c.createRadialGradient(mx, my, 0, mx, my, mr * 1.4); g.addColorStop(0, "#fffef0"); g.addColorStop(0.5, "rgba(255,248,205,.9)"); g.addColorStop(1, "rgba(255,244,190,0)");
+      c.fillStyle = g; c.fillRect(mx - mr * 1.5, my - mr * 1.5, mr * 3, mr * 3);
     }
   },
   land(c, d) {
-    const r = rng(9), snowC = d ? "#c4d4fa" : "#fff";
-    const L = [[0.62, 0.28, 0.0045, 3, d ? ["#4a5f9a", "#18234d"] : ["#8fb0dc", "#c5daf3"], 0.4],
-      [0.72, 0.2, 0.0075, 11, d ? ["#34467e", "#121a3d"] : ["#7a9cc8", "#b6cfe9"], 0.35],
-      [0.8, 0.1, 0.012, 19, d ? ["#24335f", "#0c1230"] : ["#6a8eb8", "#a8c4e2"], 0.3]];
-    for (const [b, a, k, sd, col, f] of L) ridge(c, b * H, a * H, k, sd, snowC, col[0], col[1], f);
+    const r = rng(9), sn = d ? "#dbe6ff" : "#ffffff";
+    const col = d ? [["#5a6fa8", "#27356a"], ["#3f5189", "#18234f"], ["#2c3c6c", "#0f1738"]] : [["#9fb4d6", "#6e86b0"], ["#8aa3c9", "#5d769f"], ["#7790b8", "#4f6890"]];
+    [[0.67, 0.17, 0.0035, 3], [0.75, 0.12, 0.006, 11], [0.82, 0.07, 0.01, 19]].forEach(([b, a, k, sd], i) => ridge(c, b * H, a * H, k, sd, d, col[i][0], col[i][1]));
     c.beginPath(); c.moveTo(0, H);
     for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, hill(x));
     c.lineTo(W, H); c.fillStyle = d ? "#7d93cc" : "#e6f1fc"; c.fill();
     this.road(c, H * 0.8, H * 0.87);
-    for (let x = -10; x < W + 20; x += (mobile ? 34 : 24) + r() * 24) pine(c, x, hill(x) + 3, H * (0.05 + r() * 0.04), d ? "#10293a" : "#3a7561", snowC);
+    const fir = d ? ["#0e2234", "#0a1b2b", "#122c3f"] : ["#4b8670", "#3a7561", "#2f6a56"];
+    const row = (st, y, h0, h1, dy) => { for (let x = -10; x < W + 20; x += st * (0.6 + r() * 0.8)) pine(c, x, y(x) + dy, H * (h0 + r() * h1), fir[(r() * 3) | 0], sn, r); };
+    row(mobile ? 26 : 18, hill, 0.035, 0.03, 3);
     [0.07, 0.3, 0.68].forEach((f) => {
-      const x = W * f, y = hill(x), w = H * 0.05, h = H * 0.035;
-      c.fillStyle = d ? "#161d3e" : "#b98f6a"; c.fillRect(x, y - h, w, h);
-      c.fillStyle = snowC; c.beginPath(); c.moveTo(x - 4, y - h); c.lineTo(x + w / 2, y - h - H * 0.03); c.lineTo(x + w + 4, y - h); c.fill();
-      if (d) { const g = c.createRadialGradient(x + w * 0.4, y - h * 0.5, 1, x + w * 0.4, y - h * 0.5, w * 0.8); g.addColorStop(0, "rgba(255,200,100,.45)"); g.addColorStop(1, "rgba(255,200,100,0)"); c.fillStyle = g; c.fillRect(x - w * 0.5, y - h * 1.6, w * 2, h * 2.2); }
-      c.fillStyle = d ? "#ffcf70" : "#e8f2ff"; c.fillRect(x + w * 0.3, y - h * 0.7, w * 0.22, h * 0.45);
+      const x = W * f, y = hill(x), w = H * 0.055, h = H * 0.036, rf = H * 0.032;
+      c.fillStyle = d ? "#1a1f3d" : "#a07a58"; c.fillRect(x, y - h, w, h);
+      c.fillStyle = d ? "#0f1329" : "#7e5c40"; c.beginPath(); c.moveTo(x - w * 0.12, y - h); c.lineTo(x + w / 2, y - h - rf); c.lineTo(x + w * 1.12, y - h); c.fill();
+      c.fillStyle = sn; c.beginPath(); c.moveTo(x - w * 0.1, y - h + 1); c.lineTo(x + w / 2, y - h - rf - 2); c.lineTo(x + w * 1.1, y - h + 1);
+      c.quadraticCurveTo(x + w * 0.5, y - h - rf * 0.45, x - w * 0.1, y - h + 1); c.fill();
+      c.fillRect(x + w * 0.72, y - h - rf * 0.9, w * 0.12, rf * 0.7);
+      if (d) { const g = c.createRadialGradient(x + w * 0.38, y - h * 0.5, 1, x + w * 0.38, y - h * 0.5, w * 0.9); g.addColorStop(0, "rgba(255,200,100,.5)"); g.addColorStop(1, "rgba(255,200,100,0)"); c.fillStyle = g; c.fillRect(x - w * 0.5, y - h * 1.6, w * 2, h * 2.4); }
+      c.fillStyle = d ? "#ffcf70" : "#dfe9f5"; c.fillRect(x + w * 0.28, y - h * 0.72, w * 0.2, h * 0.42);
+      c.fillStyle = d ? "#0a0d1f" : "#5a4230"; c.fillRect(x + w * 0.64, y - h * 0.62, w * 0.14, h * 0.62);
     });
     const g = c.createLinearGradient(0, H * 0.7, 0, H * 0.86);
-    g.addColorStop(0, "rgba(120,150,220,0)"); g.addColorStop(1, d ? "rgba(90,120,200,.18)" : "rgba(255,255,255,.35)");
+    g.addColorStop(0, "rgba(120,150,220,0)"); g.addColorStop(1, d ? "rgba(90,120,200,.2)" : "rgba(255,255,255,.4)");
     c.fillStyle = g; c.fillRect(0, H * 0.7, W, H * 0.17);
-    for (let x = -10; x < W + 20; x += (mobile ? 70 : 48) + r() * 60) pine(c, x, Ground.base(x) + 8, H * (0.09 + r() * 0.06), d ? "#0b2030" : "#2b6a54", snowC);
+    row(mobile ? 56 : 40, (x) => Ground.base(x), 0.07, 0.05, 6);
+    row(mobile ? 90 : 62, (x) => Ground.base(x), 0.11, 0.07, 10);
     Lamp.body(c, d);
   },
   road(c, y0, y1) {
@@ -327,13 +375,37 @@ const Heaps = {
 };
 
 /* ---------- Qor to‘plari va qorbobo ---------- */
+function lump(b) {
+  const r = rng((Math.random() * 1e9) | 0);
+  b.pts = Array.from({ length: 18 }, () => 0.955 + r() * 0.07);
+  b.sp = Array.from({ length: 30 }, () => ({ a: r() * TAU, d: Math.sqrt(r()) * 0.92, s: 0.012 + r() * 0.03, w: r() < 0.5 }));
+  return b;
+}
 function drawBall(c, b, x, y) {
-  const r = b.r, g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-  g.addColorStop(0, "#fff"); g.addColorStop(1, lerpC("#c9dcf2", "#9fb3e0", Theme.k));
-  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
-  c.strokeStyle = "rgba(120,150,200,.35)"; c.lineWidth = Math.max(1, r * 0.06);
-  for (let k = 0; k < 3; k++) { const a = b.rot + k * 2.1; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.5, a + 1, a + 3.2); c.stroke(); }
+  const r = b.r, k = Theme.k, n = b.pts.length;
+  const pt = (i) => { const a = (i / n) * TAU + b.rot, q = b.pts[i % n] * r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; };
+  const p0 = pt(n - 1), p1 = pt(0);
+  c.beginPath(); c.moveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
+  for (let i = 0; i < n; i++) { const p = pt(i), q = pt(i + 1); c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+  c.closePath();
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, lerpC("#eef4fc", "#cdd9f2", k)); g.addColorStop(1, lerpC("#bdd0ea", "#8398c9", k));
+  c.fillStyle = g; c.fill();
+  c.save(); c.clip();
+  for (const s of b.sp) {
+    const a = s.a + b.rot;
+    c.fillStyle = s.w ? "rgba(255,255,255,.6)" : "rgba(90,115,175,.12)";
+    c.beginPath(); c.arc(x + Math.cos(a) * s.d * r, y + Math.sin(a) * s.d * r, Math.max(0.6, s.s * r), 0, TAU); c.fill();
+  }
+  const sh = c.createLinearGradient(0, y - r * 0.2, 0, y + r);
+  sh.addColorStop(0, "rgba(50,70,130,0)"); sh.addColorStop(1, "rgba(50,70,130,.38)");
+  c.fillStyle = sh; c.fillRect(x - r * 1.1, y - r, r * 2.2, r * 2.1);
+  const dx = Lamp.hx - x, dy = Lamp.hy - y, L = Math.hypot(dx, dy) || 1, w = Math.max(0, 1 - L / (H * 0.55)) * k * 0.5;
+  if (w > 0.01) {
+    const lx = x + (dx / L) * r * 0.7, ly = y + (dy / L) * r * 0.7, g2 = c.createRadialGradient(lx, ly, 0, lx, ly, r * 1.4);
+    g2.addColorStop(0, "rgba(255,205,140," + w + ")"); g2.addColorStop(1, "rgba(255,205,140,0)");
+    c.fillStyle = g2; c.fillRect(x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4);
+  }
   c.restore();
 }
 function drawDeco(c, s) {
@@ -362,7 +434,7 @@ function drawDeco(c, s) {
 }
 const Snowmen = {
   balls: [], stacks: [], held: null, sel: null, puffs: [],
-  ball(x, r) { return { x, r, y: Ground.surf(x) - r, rot: 0, vy: 0, ox: 0, oy: 0, px: x, tx: x, ty: 0, dx: x, dy: 0 }; },
+  ball(x, r) { return lump({ x, r, y: Ground.surf(x) - r, rot: 0, vy: 0, ox: 0, oy: 0, px: x, tx: x, ty: 0, dx: x, dy: 0 }); },
   hit(x, y) {
     for (const b of this.balls) if (Math.hypot(x - b.x, y - b.y) <= b.r + 6) return b;
     for (const s of this.stacks) {
@@ -400,6 +472,7 @@ const Snowmen = {
       b.r = Math.min(MAXR, b.r + Math.abs(dx) * 0.04);
       Ground.carve(x, b.r * 0.6);
       Sound.crunch();
+      if (this.puffs.length < 90) for (let q = 0; q < 2; q++) this.puffs.push({ x: x - Math.sign(dx) * b.r * 0.7, y: b.y + b.r * 0.9, vx: -dx * 6 + (Math.random() - 0.5) * 30, vy: -15 - Math.random() * 40, l: 0.7 });
     }
     b.x = x; b.y = Math.min(Ground.surf(x) - b.r, y);
   },
