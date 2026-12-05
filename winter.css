@@ -1,0 +1,48 @@
+/* ALLOI Winter Wonderland — qatlamlar, yorug‘ rejim, tugmalar */
+#sky,#bg,#fx,#top{position:fixed;inset:0;width:100%;height:100%;display:block}
+#sky,#bg{z-index:0;pointer-events:none}
+#au{position:fixed;left:0;top:0;width:100%;height:50%;z-index:0;mix-blend-mode:screen;opacity:var(--night,0);pointer-events:none}
+#fx{z-index:1;touch-action:pan-y;cursor:grab}
+#top{z-index:3;pointer-events:none}
+main{pointer-events:none}
+main>*{pointer-events:auto}
+@keyframes tw{50%{opacity:.15}}
+
+/* O‘ng tomondagi ALLOI belgisi (fonar yonida) */
+.sign{position:fixed;z-index:1;display:none;width:clamp(130px,13vw,190px);height:68px;align-items:center;justify-content:center;gap:10px;pointer-events:none;border-radius:10px;
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(14,18,34,.8);
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 0 28px rgba(139,92,246,.35)}
+.sign b{font-size:clamp(20px,2vw,26px);font-weight:800;letter-spacing:.14em;color:#e9e4ff;text-shadow:0 0 14px var(--violet),0 0 30px var(--blue)}
+.sign::before,.sign::after{content:"";position:absolute;top:100%;width:6px;height:26px;background:#1c2133}
+.sign::before{left:22px}.sign::after{right:22px}
+.mk{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--violet) 60%,var(--pink));box-shadow:0 0 18px rgba(139,92,246,.6)}
+.mk svg{width:18px;height:18px}
+@media(min-width:761px){.sign{display:flex}main .logo{display:none}main{padding-top:clamp(60px,14vh,140px)}}
+
+/* Tugmalar */
+.tools{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+.tools button,#deco button{cursor:pointer;color:var(--text);font:600 13px var(--font);padding:9px 14px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:.2s}
+.tools button{width:42px;height:42px;padding:0;font-size:18px}
+.tools button:hover,#deco button:hover{border-color:rgba(139,92,246,.7);box-shadow:0 0 18px rgba(139,92,246,.4)}
+#deco{position:fixed;z-index:5;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 24px)}
+#deco.on{display:flex}
+#hint{position:fixed;z-index:5;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);
+  padding:9px 16px;border-radius:999px;font-size:13px;text-align:center;color:var(--text);background:var(--glass);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none;transition:opacity .6s}
+footer{display:none}
+
+/* Yorug‘ rejim */
+:root[data-theme=light]{--text:#10204a;--mute:#4b5b80;--glass:rgba(255,255,255,.62);--line:rgba(30,60,120,.16)}
+[data-theme=light] .sb{background:rgba(255,255,255,.85);border-color:rgba(30,60,120,.2);box-shadow:0 18px 50px rgba(30,60,120,.25)}
+[data-theme=light] .sb input::placeholder{color:#7a88aa}
+[data-theme=light] .logo span{background:linear-gradient(90deg,#1e3a8a,#6d28d9 55%,#0891b2);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(255,255,255,.8))}
+[data-theme=light] .sum{color:#1e2a52}
+[data-theme=light] .price{background:linear-gradient(90deg,#1e3a8a,#6d28d9);-webkit-background-clip:text;background-clip:text}
+[data-theme=light] .go{color:#3b1d9a}
+[data-theme=light] .go:hover{color:#fff}
+[data-theme=light] .sugs button:hover{color:#1e0f5c}
+[data-theme=light] .msg{color:#7f1d1d;background:rgba(255,235,235,.88)}
+[data-theme=light] .sign{background:rgba(255,255,255,.85);border-color:rgba(30,60,120,.25);box-shadow:0 6px 20px rgba(30,60,120,.25)}
+[data-theme=light] .sign b{color:#1e3a8a;text-shadow:none}
+@media(max-width:720px){#hint{font-size:12px;border-radius:16px}}
