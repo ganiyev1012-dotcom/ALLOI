@@ -3,245 +3,245 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ALLOI — Your world. One search.</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#05060d">
+<title>ALLOI — narxlarni solishtiring</title>
 <style>
-:root{--bg:#f7faff;--fg:#0f2147;--muted:#5a6b8c;--card:#ffffff;--line:#dce8fb;--a:#2563eb;--b:#ffc933;--c:#8fe6b4;--d:#5b9bff;--ok:#0e8f7a;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1326;--fg:#eaf1ff;--muted:#9fb0d0;--card:#13203b;--line:#233456;--ok:#3fd6bd}}
-:root[data-theme="dark"]{--bg:#0b1326;--fg:#eaf1ff;--muted:#9fb0d0;--card:#13203b;--line:#233456;--ok:#3fd6bd}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600;line-height:1.5;overflow-x:hidden}
-.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.3;pointer-events:none;z-index:0}
-.b1{width:340px;height:340px;background:var(--a);top:-90px;left:-80px}
-.b2{width:300px;height:300px;background:var(--b);top:160px;right:-100px}
-.b3{width:280px;height:280px;background:var(--c);bottom:-80px;left:20%}
-main{position:relative;z-index:1;max-width:740px;margin:0 auto;padding:28px 16px 56px}
-.hero{text-align:center}
-.logo{width:84px;height:84px;margin:0 auto 12px;border-radius:26px;background:linear-gradient(135deg,var(--a),var(--d));color:#fff;display:grid;place-items:center;font-size:40px;font-weight:900;box-shadow:0 14px 34px rgba(37,99,235,.35)}
-h1{margin:0;font-size:60px;font-weight:900;letter-spacing:2px;line-height:1.1}
-h1 span{display:inline-block}
-h1 span{color:var(--a)}
-.tag{margin:4px 0 24px;font-size:20px;color:var(--muted)}
-.ring{border-radius:28px;padding:3px;background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--d),var(--a));background-size:300% 100%}
-.box{background:var(--card);border-radius:25px;padding:14px 16px;text-align:left}
-.box input{width:100%;border:0;outline:0;font:inherit;font-size:19px;padding:8px 2px;background:transparent;color:var(--fg)}
-.box input::placeholder{color:var(--muted)}
-.row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding-top:12px;color:var(--muted);font-size:14px}
-.go{border:0;background:linear-gradient(135deg,var(--a),var(--d));color:#fff;width:54px;height:42px;border-radius:14px;font-size:22px;font-weight:900;cursor:pointer;transition:transform .2s}
-.go:hover{transform:translateY(-3px) scale(1.05)}
-.go:active{transform:scale(.92)}
-.go:focus-visible,.chip:focus-visible,input:focus-visible,.link:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-.chip{border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 16px;font:inherit;font-size:15px;cursor:pointer;transition:transform .2s,border-color .2s}
-.chip:hover{transform:translateY(-4px) rotate(-2deg);border-color:var(--b)}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
-.feat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 10px;text-align:center;font-size:14px}
-.ico{display:block;font-size:30px;margin-bottom:4px}
-#status{margin:28px 4px 10px;color:var(--muted);font-size:15px;min-height:24px;display:flex;align-items:center;gap:10px}
-.dots{display:none;gap:5px}.dots.on{display:inline-flex}
-.dots i{width:9px;height:9px;border-radius:50%;background:var(--a);display:block}
-.dots i:nth-child(2){background:var(--b)}.dots i:nth-child(3){background:var(--c)}
-.item{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sc,var(--a));border-radius:18px;padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.item.partner{border:2px solid var(--b);border-left:6px solid var(--b);box-shadow:0 10px 28px rgba(255,201,51,.35)}
-.item.ph{height:78px;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:300% 100%}
-.name{font-weight:800;font-size:17px}
-.seller{color:var(--muted);font-size:14px}
-.price{font-weight:900;font-size:21px;white-space:nowrap;text-align:right}
-.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:1px 9px;margin-left:8px;vertical-align:middle;color:#fff}
-.b-p{background:var(--b);color:#4a3600}.b-c{background:#c9f5da;color:#0b5a35}
-.link{color:var(--a);font-size:14px;font-weight:800;text-decoration:none;display:inline-block;transition:transform .2s}
-.link:hover{transform:translateX(4px)}
-.box,.feat,.item{box-shadow:0 8px 24px rgba(37,99,235,.08)}
-.item{transition:transform .25s,box-shadow .25s}
-.item:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(37,99,235,.16)}
-.feat{transition:transform .25s}.feat:hover{transform:translateY(-4px)}
-.dot{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:50;display:none;transition:width .2s,height .2s,margin .2s}
-@media (pointer:fine){.dot.on{display:block}}
-.dot.d1{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--a)}
-.dot.d2{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--c)}
-.dot.d3{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:var(--b)}
-.dot.d1.big{width:20px;height:20px;margin:-10px 0 0 -10px;background:rgba(37,99,235,.25)}
-.thumb{width:72px;height:72px;flex:none;border-radius:14px;background:var(--line);display:grid;place-items:center;font-size:28px;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;background:#fff}
-.info{flex:1;min-width:0}
-.ai{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:18px;padding:14px 16px;margin-bottom:12px}
-.mkt{background:var(--card);border:2px solid var(--b);border-radius:18px;padding:14px 18px;margin-bottom:12px;box-shadow:0 10px 28px rgba(255,201,51,.3)}
-.mkt .big{font-size:30px;font-weight:900;color:var(--a);line-height:1.2}
-.note{margin-top:30px;color:var(--muted);font-size:13px}
-@media (prefers-reduced-motion:no-preference){
- .b1{animation:drift 14s ease-in-out infinite alternate}
- .b2{animation:drift 18s ease-in-out infinite alternate-reverse}
- .b3{animation:drift 16s ease-in-out infinite alternate}
- @keyframes drift{to{transform:translate(50px,40px) scale(1.15)}}
- .logo{animation:wob 4s ease-in-out infinite}
- @keyframes wob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
- h1 span{animation:letter .7s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*90ms + 200ms)}
- @keyframes letter{from{opacity:0;transform:translateY(40px) scale(.4) rotate(-12deg)}}
- .tag{animation:fade .8s .8s both}
- @keyframes fade{from{opacity:0;transform:translateY(10px)}}
- .ring{animation:slide 6s linear infinite,fade .8s 1s both}
- @keyframes slide{to{background-position:300% 0}}
- .go{animation:pulse 2.4s ease-in-out infinite}
- @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.45)}50%{box-shadow:0 0 0 10px rgba(37,99,235,0)}}
- .chip{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(1.3s + var(--i)*120ms)}
- @keyframes pop{from{opacity:0;transform:scale(.3)}}
- .feat{animation:rise .6s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(1.7s + var(--i)*150ms)}
- @keyframes rise{from{opacity:0;transform:translateY(30px)}}
- .ico{animation:bob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.4s)}
- @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
- .dots i{animation:jump .9s ease-in-out infinite}
- .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
- @keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
- .item.new{animation:slidein .6s cubic-bezier(.2,1.3,.4,1)}
- @keyframes slidein{from{opacity:0;transform:translateX(-40px) scale(.95)}}
- .item.ph{animation:shim 1.4s linear infinite}
- @keyframes shim{to{background-position:-300% 0}}
- .badge{animation:badge .5s cubic-bezier(.2,2,.4,1)}
- @keyframes badge{from{transform:scale(0) rotate(-20deg)}}
+:root{
+  --void:#05060d; --night:#0a1030; --graphite:#161a26; --line:rgba(255,255,255,.09);
+  --violet:#8b5cf6; --blue:#3b82f6; --cyan:#22d3ee; --pink:#e879f9;
+  --text:#eef1ff; --mute:#9aa3c7;
+  --glass:rgba(22,26,38,.55);
+  --font:"Segoe UI Variable Display","SF Pro Display","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
 }
-@media (max-width:460px){h1{font-size:50px}.feats{gap:8px}.feat{font-size:13px;padding:12px 6px}.item{flex-direction:column;align-items:flex-start}.price{text-align:left}}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{
+  font-family:var(--font);color:var(--text);background:var(--void);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+/* ---------- Asosiy interfeys ---------- */
+main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:clamp(44px,11vh,120px) 18px 80px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:14px;margin-bottom:26px}
+.mark{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--violet) 60%,var(--pink));
+  box-shadow:0 0 40px rgba(139,92,246,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+.mark svg{width:28px;height:28px}
+.logo span{font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:.14em;
+  background:linear-gradient(90deg,#fff,#c4b5fd 55%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(139,92,246,.55))}
+h1{font-size:clamp(24px,4.4vw,44px);line-height:1.15;font-weight:700;letter-spacing:-.02em;max-width:760px;margin:0 auto 14px;text-wrap:balance}
+.sub{color:var(--mute);font-size:clamp(14px,2vw,17px);max-width:560px;margin:0 auto 34px;line-height:1.6}
+
+form{position:relative;max-width:720px;margin:0 auto}
+form::before{content:"";position:absolute;inset:-2px;border-radius:22px;z-index:-1;
+  background:conic-gradient(from var(--a,0deg),var(--blue),var(--violet),var(--pink),var(--cyan),var(--blue));
+  filter:blur(14px);opacity:.55;animation:spin 8s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.sb{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 20px;border-radius:20px;
+  background:rgba(10,13,24,.82);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.sb svg{flex:none;width:20px;height:20px;color:var(--mute)}
+.sb input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:500 17px var(--font);padding:14px 4px}
+.sb input::placeholder{color:#6f789d}
+.sb button{flex:none;border:0;cursor:pointer;padding:14px 26px;border-radius:14px;font:700 15px var(--font);color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:0 0 24px rgba(99,102,241,.55);transition:transform .15s,box-shadow .2s}
+.sb button:hover{transform:translateY(-1px);box-shadow:0 0 34px rgba(139,92,246,.8)}
+.sb button:disabled{opacity:.6;cursor:wait;transform:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.sugs button{cursor:pointer;color:var(--mute);font:500 13px var(--font);padding:7px 14px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);transition:.2s}
+.sugs button:hover{color:#fff;border-color:rgba(139,92,246,.6);background:rgba(139,92,246,.15)}
+
+/* ---------- Natijalar ---------- */
+#out{margin-top:40px;text-align:left}
+.sum{padding:16px 20px;border-radius:16px;border:1px solid var(--line);background:var(--glass);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#d5dbff;line-height:1.6;margin-bottom:18px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01)),var(--glass);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.4);
+  transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);border-color:rgba(139,92,246,.55);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 34px rgba(139,92,246,.25)}
+.img{aspect-ratio:4/3;background:rgba(255,255,255,.04) center/contain no-repeat;position:relative}
+.img img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+.img.no{display:grid;place-items:center;color:#4b5478;font:600 13px var(--mono)}
+.badge{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;font:600 11px var(--font);
+  color:#6ee7b7;background:rgba(6,40,30,.8);border:1px solid rgba(110,231,183,.4)}
+.cb{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.seller{font:600 12px var(--mono);color:var(--cyan)}
+.ct{font-size:15px;line-height:1.4;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-size:22px;font-weight:800;background:linear-gradient(90deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.price.na{font-size:14px;font-weight:600;-webkit-text-fill-color:var(--mute);color:var(--mute)}
+.note{color:var(--mute);font-size:13px;line-height:1.5}
+.go{margin-top:auto;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:14px;padding:12px;border-radius:12px;
+  background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.5);transition:.2s}
+.go:hover{background:linear-gradient(135deg,var(--blue),var(--violet));border-color:transparent}
+.msg{padding:18px 20px;border-radius:16px;border:1px solid rgba(248,113,113,.4);background:rgba(60,15,20,.55);color:#fecaca;line-height:1.6}
+.empty{padding:26px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.sk{height:300px;border-radius:18px;border:1px solid var(--line);position:relative;overflow:hidden;background:var(--glass)}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(139,92,246,.18),transparent);animation:sh 1.4s infinite}
+@keyframes sh{to{transform:translateX(100%)}}
+.status{color:var(--mute);margin-bottom:14px;font:13px var(--mono)}
+.status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-right:8px;box-shadow:0 0 10px var(--cyan);animation:tw 1.2s infinite}
+footer{position:relative;z-index:2;text-align:center;color:#59628a;font-size:12px;padding:0 18px 28px}
+
+/* ---------- Responsive ---------- */
+@media(max-width:720px){
+  .sb{padding-left:14px}.sb button{padding:13px 16px}.sb svg{display:none}.sb input{font-size:16px}
+  .list{grid-template-columns:1fr}
+}
+@media(max-width:420px){.sb{flex-direction:column;align-items:stretch;padding:10px}.sb input{padding:12px 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="winter.css">
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="au" aria-hidden="true"></canvas>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
 <main>
-<section class="hero">
-  <div class="logo" aria-hidden="true">A.</div>
-  <h1 id="title" aria-label="ALLOI"></h1>
-  <p class="tag">Your world. One search.</p>
-  <div class="ring"><div class="box">
-    <input id="q" type="search" placeholder="Nima qidiryapsiz?" aria-label="Qidiruv" autocomplete="off">
-    <div class="row"><span>AI yordamida qidiruv</span><button class="go" id="btn" aria-label="Qidirish">↑</button></div>
-  </div></div>
-  <div class="chips" id="chips">
-    <button class="chip" style="--i:0">telefon</button><button class="chip" style="--i:1">noutbuk</button><button class="chip" style="--i:2">oyoq kiyim</button>
+  <div class="logo">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></div>
+    <span data-snow="9">ALLOI</span>
   </div>
-  <div class="feats">
-    <div class="feat" style="--i:0"><span class="ico" style="--i:0">🛍️</span>Mahsulot toping</div>
-    <div class="feat" style="--i:1"><span class="ico" style="--i:1">⚖️</span>Narxni solishtiring</div>
-    <div class="feat" style="--i:2"><span class="ico" style="--i:2">✨</span>Nomini bilmasangiz ham toping</div>
-  </div>
-</section>
+  <h1>Eng yaxshi narxni sun’iy intellekt topadi</h1>
+  <p class="sub">Mahsulot nomini yoki tavsifini yozing — ALLOI O‘zbekiston do‘konlaridan real takliflarni topib, narxlarini solishtiradi.</p>
 
-<div id="status" role="status" aria-live="polite"><span class="dots" id="dots"><i></i><i></i><i></i></span><span id="stxt"></span></div>
-<div id="out"></div>
-<div id="pending"></div>
+  <form id="f" autocomplete="off" data-snow="0">
+    <div class="sb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="q" type="search" maxlength="150" placeholder="Masalan: iPhone 15 128GB" aria-label="Qidiruv" required>
+      <button id="btn" type="submit">Qidirish</button>
+    </div>
+  </form>
+  <div class="sugs" id="sugs"></div>
 
-<p class="note">ALLOI narxlarni so‘rov paytida internetdan qidiradi. Narx va mavjudlik do‘konda farq qilishi mumkin, xarid qilishdan oldin do‘kon sahifasida tekshiring.</p>
+  <section id="out" aria-live="polite"></section>
 </main>
+<footer>© ALLOI — narxlar do‘konlar sahifasida o‘zgarishi mumkin, xarid oldidan tekshiring.</footer>
+
 <script>
-var $=function(id){return document.getElementById(id)};
-var RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var WORKER_URL="https://alloi-search.ganiyev1012.workers.dev";
-var PALETTE=["#2563eb","#5fd39a","#ffc933","#5b9bff","#2563eb","#5fd39a"];
-var STORES=[["Uzum Market","uzum.uz"],["Asaxiy","asaxiy.uz"],["Mediapark","mediapark.uz"],["Texnomart","texnomart.uz"],["OLX","olx.uz"]];
-var reqId=0;
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
-"ALLOI".split("").forEach(function(ch,i){var s=el("span","",ch);s.style.setProperty("--i",i);$("title").appendChild(s)});
-function fmtNum(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
-function priceText(r){if(r.links)return"";return typeof r.price==="number"?fmtNum(Math.round(r.price))+" "+(r.currency||"soʻm"):"Narx aniqlanmadi"}
-function countUp(node,r){
-  if(typeof r.price!=="number"||RM){node.textContent=priceText(r);return}
-  var t0=null;
-  function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/800,1),e=1-Math.pow(1-p,3);node.textContent=fmtNum(Math.round(r.price*e))+" "+(r.currency||"soʻm");if(p<1)requestAnimationFrame(step);else node.textContent=priceText(r)}
-  requestAnimationFrame(step);
+// ====== SOZLAMA: Cloudflare Worker manzilingizni shu yerga yozing ======
+const WORKER_URL = "https://SIZNING-WORKER.workers.dev";
+// =======================================================================
+
+const $ = (id) => document.getElementById(id);
+const out = $("out"), form = $("f"), input = $("q"), btn = $("btn");
+
+// Tavsiya chiplari
+["iPhone 15","Samsung televizor 55","noutbuk Lenovo","kir yuvish mashinasi","Xiaomi smartfon"].forEach((t) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = t;
+  b.onclick = () => { input.value = t; form.requestSubmit(); };
+  $("sugs").appendChild(b);
+});
+
+const ERR = {
+  too_many: "Juda ko‘p so‘rov yuborildi. Bir daqiqadan so‘ng qayta urinib ko‘ring.",
+  timeout: "Qidiruv uzoq davom etdi. Qayta urinib ko‘ring.",
+  forbidden: "Bu sayt serverga ulanishga ruxsat etilmagan.",
+  parse: "Javobni o‘qib bo‘lmadi. Qayta urinib ko‘ring.",
+};
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
 }
-function build(r,idx){
-  var card=el("div","item new");card.style.setProperty("--sc",PALETTE[idx%PALETTE.length]);
-  card.addEventListener("animationend",function(){card.classList.remove("new")});
-  var th=el("div","thumb");
-  if(/^https:\/\//i.test(r.image||"")){var im=document.createElement("img");im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";im.onerror=function(){im.remove();th.textContent="🛍️"};im.src=r.image;th.appendChild(im)}
-  else th.textContent=r.links?"🏬":"🛍️";
-  var l=el("div","info");l.appendChild(el("div","name",r.title||"Mahsulot"));
-  l.appendChild(el("div","seller",r.seller||"Do‘kon"));
-  if(r.note)l.appendChild(el("div","seller",r.note));
-  if(r.verified===false)l.appendChild(el("div","seller","Manba tasdiqlanmagan, narxni do‘konda tekshiring"));
-  var right=el("div");var pr=el("div","price","");right.appendChild(pr);
-  if(/^https?:\/\//i.test(r.url||"")){var a=el("a","link","Do‘konga o‘tish →");a.href=r.url;a.target="_blank";a.rel="noopener noreferrer nofollow";right.appendChild(a)}
-  card.appendChild(th);card.appendChild(l);card.appendChild(right);countUp(pr,r);
-  return card;
+function showMsg(cls, text) { out.replaceChildren(el("div", cls, text)); }
+function fmtPrice(p, cur) {
+  if (p == null) return null;
+  const n = Math.round(p).toLocaleString("ru-RU");
+  return cur === "USD" ? "$" + n : n + " so‘m";
 }
-function marketPanel(rs){
-  var by={};rs.forEach(function(r){if(typeof r.price==="number"){var c=r.currency||"soʻm";(by[c]=by[c]||[]).push(r.price)}});
-  var cur=null,arr=[];for(var c in by){if(by[c].length>arr.length){cur=c;arr=by[c]}}
-  if(!arr.length)return null;
-  arr.sort(function(a,b){return a-b});
-  var med=arr[Math.floor((arr.length-1)/2)];
-  if(arr.length>=3)arr=arr.filter(function(p){return p>=med/3&&p<=med*3});
-  var box=el("div","mkt");box.appendChild(el("div","seller","Bozordagi o‘rtacha narx"));
-  if(arr.length<2){box.appendChild(el("div","big",fmtNum(Math.round(arr[0]))+" "+cur));box.appendChild(el("div","seller","Faqat 1 ta do‘kondan narx topildi, o‘rtacha narx hisoblab bo‘lmadi."));return box}
-  var avg=arr.reduce(function(a,b){return a+b},0)/arr.length;
-  box.appendChild(el("div","big","≈ "+fmtNum(Math.round(avg))+" "+cur));
-  box.appendChild(el("div","seller",arr.length+" ta do‘kon bo‘yicha · eng arzon "+fmtNum(Math.round(arr[0]))+" · eng qimmat "+fmtNum(Math.round(arr[arr.length-1]))+" "+cur));
-  var save=Math.round((1-arr[0]/avg)*100);
-  if(save>=1)box.appendChild(el("div","seller","Eng arzon taklif o‘rtachadan "+save+"% past."));
-  return box;
+function safeUrl(u) {
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (e) { return ""; }
 }
-function linksMode(q){
-  var out=$("out");out.textContent="";$("pending").textContent="";$("dots").classList.remove("on");
-  STORES.forEach(function(s,i){
-    var u="https://www.google.com/search?q="+encodeURIComponent(q+" site:"+s[1]);
-    out.appendChild(build({title:s[0],seller:"“"+q+"” bo‘yicha natijalarni ko‘rish",url:u,links:true},i));
-  });
+
+function card(r) {
+  const href = safeUrl(r.url);
+  const c = el("article", "card");
+  const img = el("div", "img");
+  const src = /^https:\/\//i.test(r.image || "") ? r.image : "";
+  if (src) {
+    const i = new Image();
+    i.loading = "lazy"; i.alt = r.title || ""; i.referrerPolicy = "no-referrer"; i.src = src;
+    i.onerror = () => { img.className = "img no"; img.replaceChildren(el("span", null, "rasm yo‘q")); };
+    img.appendChild(i);
+  } else { img.className = "img no"; img.appendChild(el("span", null, "rasm yo‘q")); }
+  if (r.verified) img.appendChild(el("span", "badge", "✓ Tasdiqlangan"));
+  const b = el("div", "cb");
+  b.appendChild(el("div", "seller", r.seller || "Do‘kon"));
+  b.appendChild(el("h3", "ct", r.title || "Mahsulot"));
+  const pr = fmtPrice(r.price, r.currency);
+  b.appendChild(el("div", pr ? "price" : "price na", pr || "Narx sahifada ko‘rsatilgan"));
+  if (r.note) b.appendChild(el("p", "note", r.note));
+  const a = el("a", "go", "Do‘konga o‘tish");
+  a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow";
+  b.appendChild(a);
+  c.append(img, b);
+  return c;
 }
-async function search(){
-  var q=$("q").value.trim(),st=$("stxt"),out=$("out"),pend=$("pending"),id=++reqId;
-  out.textContent="";pend.textContent="";
-  if(!q){$("dots").classList.remove("on");st.textContent="Nima qidirayotganingizni yozing, masalan: telefon.";return}
-  $("dots").classList.add("on");
-  st.textContent="“"+q+"” bo‘yicha internetdan qidirilmoqda… (10-30 soniya ketishi mumkin)";
-  for(var k=0;k<4;k++)pend.appendChild(el("div","item ph"));
-  var data;
-  try{
-    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},50000);
-    var res=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q}),signal:ctl.signal});
-    clearTimeout(tm);
-    if(!res.ok){var er=new Error("bad");er.s=res.status;try{er.d=(await res.json()).detail||""}catch(x){}throw er}
-    data=await res.json();
-  }catch(e){
-    if(id!==reqId)return;
-    if(e.s===429){pend.textContent="";$("dots").classList.remove("on");st.textContent="Hozir so‘rovlar juda ko‘p. Bir daqiqadan keyin urinib ko‘ring.";return}
-    linksMode(q);
-    st.textContent="Jonli qidiruv ishlamadi [xato: "+(e.s?e.s+" ":"")+String(e.d||e.message||"").slice(0,160)+"]. Vaqtincha do‘konlarda qidirish havolalari:";
-    return;
+
+function render(d) {
+  const frag = document.createDocumentFragment();
+  if (d.summary) frag.appendChild(el("div", "sum", d.summary));
+  const res = Array.isArray(d.results) ? d.results.filter((r) => safeUrl(r.url)) : [];
+  if (!res.length) frag.appendChild(el("div", "empty", "Hech narsa topilmadi. So‘rovni boshqacha yozib ko‘ring."));
+  else { const g = el("div", "list"); res.forEach((r) => g.appendChild(card(r))); frag.appendChild(g); }
+  out.replaceChildren(frag);
+}
+
+let busy = false;
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = input.value.replace(/\s+/g, " ").trim();
+  if (q.length < 2 || busy) return;
+  busy = true; btn.disabled = true; btn.textContent = "Qidirilmoqda…";
+  const sk = el("div", "list");
+  for (let i = 0; i < 6; i++) sk.appendChild(el("div", "sk"));
+  out.replaceChildren(el("div", "status", "ALLOI do‘konlarni skanerlamoqda…"), sk);
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const r = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q }),
+      signal: AbortSignal.timeout(55000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) showMsg("msg", d.detail || ERR[d.error] || "Xatolik yuz berdi. Qayta urinib ko‘ring.");
+    else render(d);
+  } catch (err) {
+    showMsg("msg", ERR.timeout);
+  } finally {
+    busy = false; btn.disabled = false; btn.textContent = "Qidirish";
   }
-  if(id!==reqId)return;
-  pend.textContent="";$("dots").classList.remove("on");
-  var rs=Array.isArray(data.results)?data.results:[];
-  if(!rs.length){linksMode(q);st.textContent="Aniq mahsulot sahifasi topilmadi. Vaqtincha do‘konlarda qidirish havolalari:";return}
-  var mpn=marketPanel(rs);if(mpn)out.appendChild(mpn);if(data.summary){var box=el("div","ai");box.appendChild(el("div","name","AI xulosasi"));box.appendChild(el("div","",data.summary));out.appendChild(box)}
-  var nums=rs.filter(function(r){return typeof r.price==="number"});
-  var same=nums.length>1&&nums.every(function(r){return r.currency===nums[0].currency});
-  var min=same?Math.min.apply(null,nums.map(function(r){return r.price})):null;
-  rs.forEach(function(r,i){var c=build(r,i);if(same&&r.price===min)c.querySelector(".name").appendChild(el("span","badge b-c","Eng arzon"));out.appendChild(c)});
-  if(data.sg){var fr=document.createElement("iframe");fr.setAttribute("sandbox","allow-popups allow-popups-to-escape-sandbox");fr.srcdoc=data.sg;fr.style.cssText="width:100%;height:70px;border:0;margin-top:10px;border-radius:12px;color-scheme:light";out.appendChild(fr)}
-  st.textContent=rs.length+" ta saytdan natija topildi. Narxni xarid qilishdan oldin do‘konda tekshiring.";
-}
-$("btn").addEventListener("click",search);
-$("q").addEventListener("keydown",function(e){if(e.key==="Enter")search()});
-$("chips").addEventListener("click",function(e){if(e.target.classList.contains("chip")){$("q").value=e.target.textContent;search()}});
-if(!RM){
-  var words=["telefon","noutbuk","oyoq kiyim","suv o‘tkazmaydigan quloqchin"],wi=0,ci=0,del=false,inp=$("q");
-  (function tw(){
-    if(document.activeElement===inp||inp.value){inp.placeholder="Nima qidiryapsiz?";setTimeout(tw,900);return}
-    var w=words[wi];
-    if(!del){ci++;if(ci===w.length){del=true;inp.placeholder="Masalan: "+w+"|";return setTimeout(tw,1500)}}
-    else{ci--;if(ci===0){del=false;wi=(wi+1)%words.length}}
-    inp.placeholder="Masalan: "+w.slice(0,ci)+"|";
-    setTimeout(tw,del?35:85);
-  })();
-}
-if(!RM&&window.matchMedia("(pointer: fine)").matches){
-  var ds=[0.35,0.18,0.09].map(function(k,i){var d=el("div","dot d"+(i+1));document.body.appendChild(d);return{d:d,k:k,x:0,y:0}});
-  var tx=0,ty=0;
-  document.addEventListener("mousemove",function(e){tx=e.clientX;ty=e.clientY;ds.forEach(function(o){o.d.classList.add("on")})});
-  document.addEventListener("mouseover",function(e){ds[0].d.classList.toggle("big",!!(e.target.closest&&e.target.closest("a,button,input,.chip")))});
-  (function loop(){ds.forEach(function(o){o.x+=(tx-o.x)*o.k;o.y+=(ty-o.y)*o.k;o.d.style.transform="translate3d("+o.x+"px,"+o.y+"px,0)"});requestAnimationFrame(loop)})();
+});
+
+// Yengil parallaks (faqat sichqonchali qurilmalarda)
+if (matchMedia("(hover:hover) and (pointer:fine)").matches && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+  const root = document.documentElement.style;
+  let raf = 0, x = 0, y = 0;
+  addEventListener("pointermove", (e) => {
+    x = e.clientX / innerWidth - .5; y = e.clientY / innerHeight - .5;
+    if (!raf) raf = requestAnimationFrame(() => { root.setProperty("--mx", x.toFixed(3)); root.setProperty("--my", y.toFixed(3)); raf = 0; });
+  }, { passive: true });
 }
 </script>
+<div class="sign" data-snow aria-hidden="true"><i class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></i><b>ALLOI</b></div>
+<canvas id="top" aria-hidden="true"></canvas>
+<div class="tools"><button id="tgl" type="button" aria-label="Qorong‘i / yorug‘ rejim">☾</button><button id="snd" type="button" aria-label="Ovoz">🔇</button></div>
+<div id="deco" role="toolbar" aria-label="Qorbobo bezagi"><button data-k="eyes" type="button">Ko‘z</button><button data-k="nose" type="button">Burun</button><button data-k="arms" type="button">Qo‘l</button><button data-k="scarf" type="button">Sharf</button><button data-k="hat" type="button">Shlyapa</button><button data-k="clear" type="button" aria-label="Qorbobolarni o‘chirish">✕</button></div>
+<p id="hint">Qor ustida bosib suring — qor to‘pi yig‘iladi. Uchta to‘pni ustma-ust qo‘ying.</p>
+<script src="winter.js"></script>
 </body>
 </html>
