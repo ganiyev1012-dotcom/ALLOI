@@ -1,7 +1,7 @@
 /* ALLOI Winter Wonderland — qatlamlar, yorug‘ rejim, tugmalar */
 #sky,#bg,#fx,#top{position:fixed;inset:0;width:100%;height:100%;display:block}
 #sky,#bg{z-index:0;pointer-events:none}
-#au{position:fixed;left:0;top:0;width:100%;height:50%;z-index:0;mix-blend-mode:screen;opacity:var(--night,0);pointer-events:none}
+#au{position:fixed;left:0;top:0;width:100%;height:60%;z-index:0;mix-blend-mode:screen;opacity:calc(var(--night,0)*.85);pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 25%,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 25%,#000 55%,transparent 100%)}
 #fx{z-index:1;touch-action:pan-y;cursor:grab}
 #top{z-index:3;pointer-events:none}
 main{pointer-events:none}
