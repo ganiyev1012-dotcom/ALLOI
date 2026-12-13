@@ -359,27 +359,28 @@ const Scene = {
 
 /* ---------- Shimoliy yog‘dular (kichik canvas, tunda ko‘rinadi) ---------- */
 const Aurora = {
-  cv: $("#au"), c: null, spr: [], nz: [noise(11), noise(23), noise(37)],
+  cv: $("#au"), c: null, spr: [], pul: null, nz: [noise(11), noise(23), noise(37)],
   size() {
     this.cv.width = Math.ceil(W / 3); this.cv.height = Math.ceil((H * 0.62) / 3); this.c = this.cv.getContext("2d");
-    this.spr = ["61,255,160", "56,189,248", "168,85,247"].map((rgb) => {
-      const o = document.createElement("canvas"); o.width = 1; o.height = 64;
-      const g = o.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 64);
-      gr.addColorStop(0, "rgba(" + rgb + ",0)"); gr.addColorStop(0.35, "rgba(" + rgb + ",.3)"); gr.addColorStop(0.72, "rgba(" + rgb + ",.6)"); gr.addColorStop(1, "rgba(" + rgb + ",0)");
-      g.fillStyle = gr; g.fillRect(0, 0, 1, 64); return o;
-    });
+    const strip = (stops, hgt) => { const o = document.createElement("canvas"); o.width = 1; o.height = hgt; const g = o.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, hgt); stops.forEach(([p, a]) => gr.addColorStop(p, a)); g.fillStyle = gr; g.fillRect(0, 0, 1, hgt); return o; };
+    this.spr = ["61,255,160", "56,189,248", "168,85,247"].map((rgb) => strip([[0, "rgba(" + rgb + ",0)"], [0.35, "rgba(" + rgb + ",.3)"], [0.72, "rgba(" + rgb + ",.6)"], [1, "rgba(" + rgb + ",0)"]], 64));
+    this.pul = strip([[0, "rgba(200,255,225,0)"], [0.5, "rgba(200,255,225,.5)"], [1, "rgba(200,255,225,0)"]], 32);
   },
   draw(t) {
-    const c = this.c, w = this.cv.width, h = this.cv.height, [n1, n2, n3] = this.nz, tt = t * 1e-4;
+    const c = this.c, w = this.cv.width, h = this.cv.height, [n1, n2, n3] = this.nz, tt = t * 1e-4, sk = 0.3, X = w + h * sk;
     c.clearRect(0, 0, w, h); c.globalCompositeOperation = "lighter";
-    for (let x = 0; x < w; x++) {
-      const u = x / w, inten = Math.pow(n1(u * 4 + tt * 1.3), 1.4) * 1.5 + 0.1;
+    c.setTransform(1, 0, -sk, 1, 0, 0);
+    for (let x = 0; x < X; x++) {
+      const u = x / X, inten = Math.pow(n1(u * 4 + tt * 1.3), 1.4) * 1.5 + 0.1;
       if (inten < 0.08) continue;
-      const len = h * (0.35 + 0.6 * n2(u * 3.5 - tt * 0.8 + 4)), fine = 0.55 + 0.45 * n3(u * 60 + tt * 6), hue = n1(u * 2 + 9 + tt * 0.5);
+      const bob = 0.5 + 0.5 * Math.sin(t * 0.0009 + u * 9), len = h * (0.3 + 0.55 * n2(u * 3.5 - tt * 2.5 + 4)) * (0.8 + 0.3 * bob);
+      const fine = 0.55 + 0.45 * n3(u * 60 + tt * 6), hue = n1(u * 2 + 9 + tt * 0.5);
+      c.globalAlpha = Math.min(1, inten * fine * 0.8);
+      c.drawImage(this.spr[hue < 0.55 ? 0 : hue < 0.8 ? 1 : 2], 0, 0, 1, 64, x, -h * 0.05, 2.2, len);
       c.globalAlpha = Math.min(1, inten * fine * 0.9);
-      c.drawImage(this.spr[hue < 0.55 ? 0 : hue < 0.8 ? 1 : 2], 0, 0, 1, 64, x + (n2(u * 2 + tt) - 0.5) * 14, -h * 0.05, 2.2, len);
+      c.drawImage(this.pul, 0, 0, 1, 32, x, ((t * 0.05 + u * 400) % (len * 1.2)) - len * 0.1, 2.2, len * 0.3);
     }
-    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
   },
 };
 
