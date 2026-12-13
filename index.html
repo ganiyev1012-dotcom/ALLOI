@@ -98,6 +98,7 @@ footer{position:relative;z-index:2;text-align:center;color:#59628a;font-size:12p
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="winter.css">
+<script src="config.js"></script>
 </head>
 <body>
 
@@ -129,7 +130,7 @@ footer{position:relative;z-index:2;text-align:center;color:#59628a;font-size:12p
 
 <script>
 // ====== SOZLAMA: Cloudflare Worker manzilingizni shu yerga yozing ======
-const WORKER_URL = "https://SIZNING-WORKER.workers.dev";
+const WORKER_URL = window.ALLOI_WORKER_URL || "";
 // =======================================================================
 
 const $ = (id) => document.getElementById(id);
@@ -205,6 +206,7 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = input.value.replace(/\s+/g, " ").trim();
   if (q.length < 2 || busy) return;
+  if (!WORKER_URL || /SIZNING/i.test(WORKER_URL)) { showMsg("msg", "Qidiruv serveri manzili kiritilmagan. config.js faylini oching va Worker manzilini yozing."); return; }
   busy = true; btn.disabled = true; btn.textContent = "Qidirilmoqda…";
   const sk = el("div", "list");
   for (let i = 0; i < 6; i++) sk.appendChild(el("div", "sk"));
@@ -221,7 +223,7 @@ form.addEventListener("submit", async (e) => {
     if (!r.ok) showMsg("msg", d.detail || ERR[d.error] || "Xatolik yuz berdi. Qayta urinib ko‘ring.");
     else render(d);
   } catch (err) {
-    showMsg("msg", ERR.timeout);
+    showMsg("msg", err && (err.name === "TimeoutError" || err.name === "AbortError") ? ERR.timeout : "Serverga ulanib bo‘lmadi. config.js dagi Worker manzilini va Worker ruxsat ro‘yxatini tekshiring.");
   } finally {
     busy = false; btn.disabled = false; btn.textContent = "Qidirish";
   }
