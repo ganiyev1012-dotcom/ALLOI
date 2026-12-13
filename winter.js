@@ -169,26 +169,46 @@ const noise = (seed) => {
   const r = rng(seed), t = Array.from({ length: 256 }, r);
   return (x) => { const i = Math.floor(x), f = x - i, a = t[i & 255], b = t[(i + 1) & 255], u = f * f * (3 - 2 * f); return a + (b - a) * u; };
 };
-function ridge(c, base, amp, k, seed, d, lit, shade) {
-  const n = noise(seed), n2 = noise(seed + 9), n3 = noise(seed + 31), X = Math.ceil(W / 2) + 2, hs = new Float32Array(X);
-  for (let i = 0; i < X; i++) {
+const hex3 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const hash2 = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 144665)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const vnoise = (x, y, s) => {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy, s), b = hash2(ix + 1, iy, s), c = hash2(ix, iy + 1, s), d = hash2(ix + 1, iy + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+};
+function mountain(c, base, amp, k, seed, pal, haze) {
+  const [rl, rs, sl, ss, fg] = pal.map(hex3), A = amp * 1.3, w = Math.ceil(W / 2);
+  const y0 = Math.max(0, Math.floor((base - A - 6) / 2)), y1 = Math.ceil((base + amp * 0.5) / 2), h = y1 - y0;
+  const n = noise(seed), ry = new Float32Array(w), hf = new Float32Array(w * h);
+  for (let i = 0; i < w; i++) {
     let v = 0, a = 1, s = 0, f = k;
     for (let o = 0; o < 4; o++) { v += (1 - Math.abs(2 * n(i * 2 * f + o * 17) - 1)) * a; s += a; a *= 0.4; f *= 2.1; }
-    hs[i] = base - amp * 1.3 * Math.pow(v / s, 1.8);
+    ry[i] = base - A * Math.pow(v / s, 1.8);
   }
-  const sl = d ? ["#dfe9ff", "#7f93c8"] : ["#ffffff", "#b9cce8"];
-  for (let i = 1; i < X - 1; i++) {
-    const x = i * 2, y = hs[i], lt = clamp(0.5 + 0.2 * clamp((hs[Math.max(0, i - 6)] - hs[Math.min(X - 1, i + 6)]) / 24, -1, 1) + 0.08 * (n3(i * 0.12) - 0.5), 0, 1);
-    const split = y + (base - y) * (0.3 + 0.3 * n2(i * 0.1) + 0.15 * n3(i * 0.6 + 7));
-    if (y < split) { c.fillStyle = lerpC(sl[1], sl[0], lt); c.fillRect(x, y, 2, split - y); }
-    c.fillStyle = lerpC(shade, lit, lt); c.fillRect(x, split, 2, H - split);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let v = 0, a = 0.5, f = 0.012;
+    for (let o = 0; o < 5; o++) { v += a * (1 - Math.abs(2 * vnoise(i * 2 * f, (y0 + j) * 2 * f * 0.45, seed + o) - 1)); a *= 0.55; f *= 2; }
+    hf[j * w + i] = v;
   }
-  c.save(); c.beginPath(); c.moveTo(0, H);
-  for (let i = 0; i < X; i++) c.lineTo(i * 2, hs[i]);
-  c.lineTo(W, H); c.closePath(); c.clip();
-  const g = c.createLinearGradient(0, base - amp * 1.3, 0, base + amp * 0.4);
-  g.addColorStop(0, "rgba(120,150,220,0)"); g.addColorStop(1, d ? "rgba(70,95,170,.55)" : "rgba(235,245,255,.6)");
-  c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+  const img = new ImageData(w, h), D = img.data;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const Y = (y0 + j) * 2 + 1, cov = clamp((Y - ry[i]) / 2 + 0.5, 0, 1);
+    if (cov <= 0) continue;
+    const p = (j * w + i) * 4, g0 = hf[j * w + i];
+    const gx = hf[j * w + Math.min(w - 1, i + 1)] - hf[j * w + Math.max(0, i - 1)], gy = hf[Math.min(h - 1, j + 1) * w + i] - hf[Math.max(0, j - 1) * w + i];
+    const e = (base - Y) / A, sh = clamp(0.5 + 7 * (0.6 * gx + 0.6 * gy), 0, 1);
+    const sn = smooth(0.3, 0.55, e + 0.5 * (g0 - 0.6) - 2.5 * Math.hypot(gx, gy)), hz = clamp(haze + (0.15 - e) * 0.9, 0, 1);
+    for (let q = 0; q < 3; q++) {
+      const rk = rs[q] + (rl[q] - rs[q]) * sh, sk = ss[q] + (sl[q] - ss[q]) * sh, col = rk + (sk - rk) * sn;
+      D[p + q] = col + (fg[q] - col) * hz;
+    }
+    D[p + 3] = 255 * cov;
+  }
+  const o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").putImageData(img, 0, 0);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  c.drawImage(o, 0, y0 * 2, w * 2, h * 2);
+  c.fillStyle = "rgb(" + fg.join() + ")"; c.fillRect(0, y1 * 2 - 1, W, H - y1 * 2 + 1);
 }
 function pine(c, x, y, h, col, sn, r, hi) {
   const T = 6 + ((r() * 4) | 0), w = h * 0.2 * (0.75 + r() * 0.6), lean = (r() - 0.5) * h * 0.05, R = [], L = [];
@@ -287,16 +307,20 @@ const Scene = {
   },
   land(c, d) {
     const r = rng(9), sn = d ? "#dbe6ff" : "#ffffff";
-    const col = d ? [["#5a6fa8", "#27356a"], ["#3f5189", "#18234f"], ["#2c3c6c", "#0f1738"]] : [["#9fb4d6", "#6e86b0"], ["#8aa3c9", "#5d769f"], ["#7790b8", "#4f6890"]];
-    [[0.67, 0.17, 0.0035, 3], [0.75, 0.12, 0.006, 11], [0.82, 0.07, 0.01, 19]].forEach(([b, a, k, sd], i) => ridge(c, b * H, a * H, k, sd, d, col[i][0], col[i][1]));
+    const P = d
+      ? [["#5a6fa8", "#25356a", "#dfe9ff", "#7d92c8", "#2a3f78"], ["#4a5f9a", "#1d2a5c", "#d3e0ff", "#6f84bd", "#22346a"], ["#3a4b82", "#141d44", "#c4d4fa", "#5d72ab", "#1c2c5c"]]
+      : [["#a8bad8", "#6f86b0", "#ffffff", "#b3c6e6", "#dcebfb"], ["#93abcf", "#5f7aa5", "#ffffff", "#a9bde0", "#d2e4f8"], ["#7f98bd", "#506b94", "#ffffff", "#9fb5d9", "#c8dcf3"]];
+    [[0.67, 0.17, 0.0035, 3, 0.45], [0.75, 0.13, 0.006, 11, 0.25], [0.82, 0.07, 0.01, 19, 0.08]].forEach(([b, a, k, sd, hz], i) => mountain(c, b * H, a * H, k, sd, P[i], hz));
     c.beginPath(); c.moveTo(0, H);
     for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, hill(x));
     c.lineTo(W, H); c.fillStyle = d ? "#7d93cc" : "#e6f1fc"; c.fill();
     this.road(c, H * 0.8, H * 0.87);
     const fir = d ? ["#0e2234", "#0a1b2b", "#122c3f"] : ["#4b8670", "#3a7561", "#2f6a56"];
     const hi = d ? ["#27566a", "#1e4558", "#2c6074"] : ["#86c2a8", "#75b096", "#68a58b"];
+    const cl = noise(77);
     const row = (st, y, h0, h1, dy, sh) => {
       for (let x = -10; x < W + 20; x += st * (0.6 + r() * 0.8)) {
+        if (sh && cl(x * 0.004) < 0.2) continue;
         const hh = H * (h0 + r() * h1), by = y(x) + dy, q = r(), ci = (r() * 3) | 0;
         if (q < 0.14 && st > 30) bare(c, x, by, hh, sn, r, d); else pine(c, x, by, hh, fir[ci], sn, r, hi[ci]);
         if (sh && d) this.sh.push({ x, y: by, h: hh, w: hh * 0.05 });
@@ -335,23 +359,26 @@ const Scene = {
 
 /* ---------- Shimoliy yog‘dular (kichik canvas, tunda ko‘rinadi) ---------- */
 const Aurora = {
-  cv: $("#au"), c: null,
-  size() { this.cv.width = Math.ceil(W / 3); this.cv.height = Math.ceil((H * 0.6) / 3); this.c = this.cv.getContext("2d"); },
-  draw(t) {
-    const c = this.c, w = this.cv.width, h = this.cv.height;
-    c.clearRect(0, 0, w, h); c.globalCompositeOperation = "lighter";
-    [["61,255,160", 0.5, 0, 1], ["59,160,246", 0.36, 2.1, 1.3], ["168,85,247", 0.32, 4.2, 0.8]].forEach(([rgb, a, ph, sp], i) => {
-      const y0 = h * (0.5 + i * 0.1), amp = h * 0.2;
-      const yt = (x) => y0 + Math.sin(x * 0.035 + t * 4e-4 * sp + ph) * amp * 0.5 + Math.sin(x * 0.013 - t * 3e-4 * sp + ph) * amp * 0.6;
-      const bh = (x) => h * 0.3 * (0.7 + 0.3 * Math.sin(x * 0.04 + t * 5e-4 * sp + ph));
-      c.beginPath();
-      for (let x = 0; x <= w; x += 4) c.lineTo(x, yt(x) - bh(x));
-      for (let x = w; x >= 0; x -= 4) c.lineTo(x, yt(x));
-      c.closePath();
-      const g = c.createLinearGradient(0, y0 - h * 0.6, 0, y0 + amp);
-      g.addColorStop(0, "rgba(" + rgb + ",0)"); g.addColorStop(0.8, "rgba(" + rgb + "," + a + ")"); g.addColorStop(1, "rgba(" + rgb + ",0)");
-      c.globalAlpha = 0.75 + 0.25 * Math.sin(t * 0.0015 + i * 2); c.fillStyle = g; c.fill();
+  cv: $("#au"), c: null, spr: [], nz: [noise(11), noise(23), noise(37)],
+  size() {
+    this.cv.width = Math.ceil(W / 3); this.cv.height = Math.ceil((H * 0.62) / 3); this.c = this.cv.getContext("2d");
+    this.spr = ["61,255,160", "56,189,248", "168,85,247"].map((rgb) => {
+      const o = document.createElement("canvas"); o.width = 1; o.height = 64;
+      const g = o.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 64);
+      gr.addColorStop(0, "rgba(" + rgb + ",0)"); gr.addColorStop(0.35, "rgba(" + rgb + ",.3)"); gr.addColorStop(0.72, "rgba(" + rgb + ",.6)"); gr.addColorStop(1, "rgba(" + rgb + ",0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 1, 64); return o;
     });
+  },
+  draw(t) {
+    const c = this.c, w = this.cv.width, h = this.cv.height, [n1, n2, n3] = this.nz, tt = t * 1e-4;
+    c.clearRect(0, 0, w, h); c.globalCompositeOperation = "lighter";
+    for (let x = 0; x < w; x++) {
+      const u = x / w, inten = Math.pow(n1(u * 4 + tt * 1.3), 1.4) * 1.5 + 0.1;
+      if (inten < 0.08) continue;
+      const len = h * (0.35 + 0.6 * n2(u * 3.5 - tt * 0.8 + 4)), fine = 0.55 + 0.45 * n3(u * 60 + tt * 6), hue = n1(u * 2 + 9 + tt * 0.5);
+      c.globalAlpha = Math.min(1, inten * fine * 0.9);
+      c.drawImage(this.spr[hue < 0.55 ? 0 : hue < 0.8 ? 1 : 2], 0, 0, 1, 64, x + (n2(u * 2 + tt) - 0.5) * 14, -h * 0.05, 2.2, len);
+    }
     c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
   },
 };
